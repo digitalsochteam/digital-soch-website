@@ -19,7 +19,6 @@ class QuoteLeadController extends Controller
     }
 
 
-
     /**
      * Store a new quote lead or update count if mobile already exists
      */
@@ -120,10 +119,5 @@ class QuoteLeadController extends Controller
         return view('frontend.dashboard.thanku', compact('status', 'message'));
     }
 
-    public function destroy(QuoteLead $lead)
-    {
-        $lead->delete();
 
-        return back()->with('success', 'Quote lead deleted successfully.');
-    }
 }
