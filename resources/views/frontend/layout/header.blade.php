@@ -1,3 +1,21 @@
+{{-- Tighter spacing so the full menu fits on one line --}}
+<style>
+    @media (min-width: 992px) {
+        .tz-header-section #main-nav { display: flex; flex-wrap: nowrap; }
+        .tz-header-section #main-nav > li { margin-left: 0 !important; margin-right: clamp(10px, 1.6vw, 34px) !important; white-space: nowrap; }
+        .tz-header-section #main-nav > li:last-child { margin-right: 0 !important; }
+    }
+    @media (min-width: 992px) and (max-width: 1399px) {
+        .tz-header-section.header_style_one .main-navigation-cta #main-nav { padding: 0 14px; }
+        .tz-header-section.header_style_one .main-navigation-cta #main-nav > li { margin-right: 14px !important; }
+        .tz-header-section.header_style_one .main-navigation-cta #main-nav > li > a { font-size: 15px !important; }
+    }
+    @media (min-width: 992px) and (max-width: 1199px) {
+        .tz-header-section.header_style_one .main-navigation-cta #main-nav > li { margin-right: 10px !important; }
+        .tz-header-section.header_style_one .main-navigation-cta #main-nav > li > a { font-size: 13px !important; }
+        .tz-header-section .brand-logo img { width: 150px !important; }
+    }
+</style>
 <header id="tz-header" class="tz-header-section header_style_one txa_sticky_header">
     <div class="tz-header-top">
         <div class="container">
@@ -140,7 +158,6 @@
                             </li>
 
 
-                            <li><a href="{{ route('blog.seeallblogs') }}">Blog</a></li>
                             <li><a href="{{ route('contact') }}">Contacts</a></li>
                         </ul>
                     </nav>

@@ -102,6 +102,11 @@ function getCategoryList()
             return $cat;
         }, $tree);
 
+        // Show AI Marketing before the other categories in the menus
+        if (isset($tree['AI Marketing'])) {
+            $tree = ['AI Marketing' => $tree['AI Marketing']] + $tree;
+        }
+
         return array_values($tree);
     });
 }

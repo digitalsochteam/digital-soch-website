@@ -21,7 +21,8 @@ class DashboardController extends Controller
 
         // Get products with unique subcategories (limit 6)
         $selectedProducts = Cache::remember('selected_products', $cacheDuration, function () {
-            $allProducts = ProductDetails::inRandomOrder()->get();
+            // Cards show an image, so skip pages that don't have one yet
+            $allProducts = ProductDetails::where('product_image', '!=', '')->inRandomOrder()->get();
 
             $selectedProducts = [];
             $usedSubcategories = [];

@@ -158,6 +158,7 @@
                 <p style="color: black">Copyright @ Digital Soch Pvt. Ltd. All Rights Received.</p>
                 <div class="tz-footer-menu">
                     <ul style="text-align: center">
+                        <li><a style="color: black" href="{{ route('blog.seeallblogs') }}">Blog</a></li>
                         <li><a style="color: black" href="{{ route('cancellationrefundpolicy') }}">Cancellation &
                                 Refund Policy</a>
                         </li>

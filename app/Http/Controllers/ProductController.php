@@ -42,6 +42,15 @@ class ProductController extends Controller
                     ];
                 });
 
+            // AI Marketing pages have no sub-products, so list their sibling pages
+            if ($product->category === 'AI Marketing') {
+                $otherProducts = ProductDetails::where('category', $product->category)
+                    ->where('id', '!=', $product->id)
+                    ->orderBy('id')
+                    ->get(['subcategory', 'slug'])
+                    ->map(fn($item) => ['name' => $item->subcategory, 'slug' => $item->slug]);
+            }
+
             Log::info('Other Products', ['otherProducts' => $otherProducts]);
 
             return view('frontend.product.show', compact('product', 'otherProducts'));
