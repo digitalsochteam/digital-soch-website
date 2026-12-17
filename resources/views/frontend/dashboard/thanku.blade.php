@@ -231,7 +231,6 @@
 </head>
 
 <body>
-    @include('frontend.layout.gtm-body')
     <div id="outer">
         <div id="inner">
             <div class="checkmark-circle">
