@@ -1,4 +1,5 @@
 <head>
+    @include('frontend.layout.gtm-head')
     <meta charset="UTF-8">
     <title>@yield(
         'title',
