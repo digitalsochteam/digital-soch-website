@@ -262,7 +262,7 @@
                     @foreach ($selectedProducts as $product)
                         <div class="product-card">
                             <div class="inner-img-unique">
-                                <img src="{{ Storage::url($product->product_image) }}" alt="{{ $product->product }}"
+                                <img src="{{ Storage::url($product->product_image) }}" alt="{{ $product->product ?? $product->subcategory }}"
                                     width="400" height="300" loading="lazy" decoding="async" />
 
                                 <a href="{{ route('product.show', $product->slug) }}" class="quick-view-btn">

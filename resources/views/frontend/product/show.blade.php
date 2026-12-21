@@ -40,9 +40,25 @@
                                 <p style="font-weight: 600; ">
                                     {{ $product->product_subheading }}
                                 </p>
-                                <p>
-                                    {!! $product->product_detail !!}
-                                </p>
+                                @if ($product->category === 'AI Marketing')
+                                    {{-- Long text: show the image between the intro and the first section --}}
+                                    @php
+                                        $detailParts = preg_split('/(?=<h4\b)/i', $product->product_detail, 2);
+                                    @endphp
+                                    <p>{!! $detailParts[0] !!}</p>
+                                    @if (!empty($product->product_image))
+                                        <div class="ser-details-thumb" style="margin: 30px 0;">
+                                            <img src="{{ Storage::url($product->product_image) }}"
+                                                alt="{{ $product->product ?? $product->subcategory }} image"
+                                                style="max-width:100%; height:auto;" />
+                                        </div>
+                                    @endif
+                                    <div>{!! $detailParts[1] ?? '' !!}</div>
+                                @else
+                                    <p>
+                                        {!! $product->product_detail !!}
+                                    </p>
+                                @endif
                                 @php
                                     $faqs = is_array($product->faqs)
                                         ? $product->faqs
@@ -88,10 +104,10 @@
                                 @endif
 
                             </div>
-                            @if (!empty($product->product_image))
+                            @if ($product->category !== 'AI Marketing' && !empty($product->product_image))
                                 <div class="ser-details-thumb">
                                     <img src="{{ Storage::url($product->product_image) }}"
-                                        alt="{{ $product->product ?? 'Product' }} image"
+                                        alt="{{ $product->product ?? $product->subcategory }} image"
                                         style="max-width:100%; height:auto;" />
                                 </div>
                             @endif
