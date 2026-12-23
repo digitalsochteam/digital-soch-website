@@ -12,6 +12,16 @@ class ContactController extends Controller
 
     public function send(Request $request)
     {
+        // ✅ Validate input
+        $request->validate([
+            'first_name' => 'required|string|max:100',
+            'last_name' => 'required|string|max:100',
+            'email' => 'required|email',
+            'phone' => 'required|string|max:20',
+            'subject' => 'required|string|max:150',
+            'message' => 'required|string',
+        ]);
+
         $ip = $request->ip();
         $cacheKey = 'contact_requests_' . $ip;
         $maxRequests = 2; // only allow 2 requests
@@ -25,22 +35,12 @@ class ContactController extends Controller
 
             return view('frontend.dashboard.thanku', [
                 'status' => 'success',
-                'message' => 'You requst is already submitted. we are looking into it.'
+                'message' => 'Your request has already been submitted. We are looking into it.'
             ]);
         }
 
         // 🚀 Increment count and set expiration
         Cache::put($cacheKey, $requestCount + 1, $decayTime);
-
-        // ✅ Validate input
-        $request->validate([
-            'first_name' => 'required|string|max:100',
-            'last_name' => 'required|string|max:100',
-            'email' => 'required|email',
-            'phone' => 'required|string|max:20',
-            'subject' => 'required|string|max:150',
-            'message' => 'required|string',
-        ]);
 
         // 📦 Prepare mail data
         $mailData = [

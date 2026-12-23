@@ -1,41 +1,32 @@
-  <header class="bg-white shadow-sm border-b border-gray-200">
-      <div class="flex items-center justify-between h-16 px-6">
+<header class="admin-topbar d-flex align-items-center justify-content-between px-3 px-md-4">
+    <div class="d-flex align-items-center gap-2 min-w-0">
+        <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar"
+            aria-controls="adminSidebar" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="fw-semibold text-truncate">{{ $currentNav['label'] ?? 'Admin' }}</span>
+    </div>
 
-          <!-- Left Side -->
-          <div class="flex items-center">
-              <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900 mr-4">
-                  <i class="fas fa-bars text-xl"></i>
-              </button>
-              <h2 class="text-xl font-semibold text-gray-800">Dashboard Overview</h2>
-          </div>
-
-          <!-- Right Side -->
-          <div class="flex items-center space-x-4">
-
-
-              <!-- Profile Dropdown -->
-              <div class="relative" x-data="{ profileOpen: false }">
-                  <button @click="profileOpen = !profileOpen"
-                      class="flex items-center space-x-2 text-gray-600 hover:text-gray-900">
-                      <img class="w-8 h-8 rounded-full" src="{{ asset('assets/img/hero/profile.png') }}" alt="Profile">
-                      <i class="fas fa-chevron-down text-sm"></i>
-                  </button>
-
-                  <!-- Dropdown Menu -->
-                  <div x-show="profileOpen" @click.away="profileOpen = false"
-                      x-transition:enter="transition ease-out duration-100"
-                      x-transition:enter-start="transform opacity-0 scale-95"
-                      x-transition:enter-end="transform opacity-100 scale-100"
-                      x-transition:leave="transition ease-in duration-75"
-                      x-transition:leave-start="transform opacity-100 scale-100"
-                      x-transition:leave-end="transform opacity-0 scale-95"
-                      class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
-
-                      <hr class="my-1">
-                      <a href="{{ route('logout') }}"
-                          class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
-                  </div>
-              </div>
-          </div>
-      </div>
-  </header>
+    <div class="d-flex align-items-center gap-3">
+        <a href="{{ url('/') }}" target="_blank" class="text-decoration-none small d-none d-sm-inline">
+            <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>View website
+        </a>
+        <div class="dropdown">
+            <button class="btn btn-link p-0 d-flex align-items-center gap-1 text-decoration-none" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                <span class="admin-avatar">{{ strtoupper(mb_substr($adminName, 0, 1)) }}</span>
+                <i class="fa-solid fa-chevron-down small text-secondary"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li><span class="dropdown-item-text small text-muted text-truncate d-block" style="max-width: 220px">{{ $adminName }}</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="dropdown-item"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

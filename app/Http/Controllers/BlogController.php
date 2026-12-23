@@ -11,7 +11,7 @@ class BlogController extends Controller
 {
     public function index()
     {
-        $details = Blog::get();
+        $details = adminSearch(Blog::query(), ['title', 'slug', 'tags', 'meta_title'])->latest()->paginate(20)->withQueryString();
         return view('backend.blog.list', compact('details'));
     }
 
@@ -29,9 +29,6 @@ class BlogController extends Controller
 
     public function show($slug)
     {
-
-        Log::info('Entering show method with slug: ' . $slug);
-
 
         // Fetch the blog by its title
         $blog = Blog::where('slug', $slug)->first();
@@ -59,12 +56,10 @@ class BlogController extends Controller
             'description' => 'required|string',
             'tags' => 'nullable|string',   // comma separated string
             'image' => 'nullable|image|max:2048',
-            "slug" => "nullable|string|unique:blogs,slug",
+            "slug" => "required|string|unique:blogs,slug",
             "meta_title" => "nullable|string",
             "meta_description" => "nullable|string",
         ]);
-
-        Log::info('slug: ' . $data['slug']);
 
         // ✅ Handle tags (convert comma-separated to array)
         $data['tags'] = $data['tags']
@@ -86,7 +81,6 @@ class BlogController extends Controller
 
     public function edit(Blog $detail)
     {
-        Log::info('Editing blog with ID: ' . $detail);
         return view('backend.blog.edit', compact('detail'));
     }
 
@@ -98,7 +92,7 @@ class BlogController extends Controller
             'description' => 'required|string',
             'tags' => 'nullable|string', // comma separated string
             'image' => 'nullable|image|max:2048',
-            'slug' => 'nullable|string|unique:blogs,slug,' . $detail->id,
+            'slug' => 'required|string|unique:blogs,slug,' . $detail->id,
             "meta_title" => "nullable|string",
             "meta_description" => "nullable|string",
         ]);
@@ -112,15 +106,11 @@ class BlogController extends Controller
 
         if ($request->hasFile('image')) {
             if ($detail->image) {
-                Storage::disk('public')->delete($detail->image);
+                deleteUnusedUpload($detail->image, Blog::class, 'image', $detail->id);
             }
             $data['image'] =
                 $request->file('image')->store('blog_images', 'public');
         }
-
-        // Log data for debugging
-        Log::info('Updating blog with data: ', $data);
-
 
         // ✅ Update the blog entry
         $detail->update($data);
@@ -132,8 +122,8 @@ class BlogController extends Controller
 
     public function destroy(Blog $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image, Blog::class, 'image', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

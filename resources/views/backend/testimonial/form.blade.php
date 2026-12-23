@@ -1,55 +1,62 @@
-<div class="mb-3">
-    <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
-    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
-        value="{{ old('name', $detail->name ?? '') }}" required>
-    @error('name')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+<div class="admin-card form-card">
+    <div class="form-section">
+        <div class="form-section-title">Person</div>
 
-<div class="mb-3">
-    <label for="designation" class="form-label">Designation <span class="text-danger">*</span></label>
-    <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation"
-        name="designation" value="{{ old('designation', $detail->designation ?? '') }}" required>
-    @error('designation')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
+                    value="{{ old('name', $detail->name ?? '') }}" required>
+                @error('name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="col-md-6">
+                <label for="designation" class="form-label">Designation <span class="text-danger">*</span></label>
+                <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation"
+                    name="designation" value="{{ old('designation', $detail->designation ?? '') }}" required>
+                @error('designation')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <div class="col-md-6">
+                @include('backend.partials.image-input', ['name' => 'image', 'label' => 'Image', 'current' => $detail->image ?? null, 'help' => isset($edit) ? 'Optional. Leave empty to keep the current image.' : 'Optional. JPG or PNG.'])
+            </div>
+        </div>
+    </div>
 
-<div class="mb-3">
-    <label for="review" class="form-label">Review <span class="text-danger">*</span></label>
-    <textarea class="form-control @error('review') is-invalid @enderror" id="review" name="review" rows="4"
-        required>{{ old('review', $detail->review ?? '') }}</textarea>
-    @error('review')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+    <div class="form-section">
+        <div class="form-section-title">Review</div>
 
-<div class="mb-3">
-    <label for="star" class="form-label">Star Rating (1-5) <span class="text-danger">*</span></label>
-    <select class="form-select @error('star') is-invalid @enderror" id="star" name="star" required>
-        <option value="" disabled {{ old('star', $detail->star ?? '') === '' ? 'selected' : '' }}>Select
-        </option>
-        @for ($i = 1; $i <= 5; $i++)
-            <option value="{{ $i }}" {{ old('star', $detail->star ?? '') == $i ? 'selected' : '' }}>
-                {{ $i }} Star{{ $i > 1 ? 's' : '' }}
-            </option>
-        @endfor
-    </select>
-    @error('star')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+        <div class="mb-3">
+            <label for="review" class="form-label">Review <span class="text-danger">*</span></label>
+            <textarea class="form-control @error('review') is-invalid @enderror" id="review" name="review" rows="4"
+                required>{{ old('review', $detail->review ?? '') }}</textarea>
+            @error('review')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
 
-<div class="mb-3">
-    <label>Image {{ isset($edit) ? '(optional)' : '' }}</label>
-    <input type="file" name="image" class="form-control">
-    @isset($detail->image)
-        <img src="{{ asset('storage/' . $detail->image) }}" width="120" class="mt-2">
-    @endisset
-</div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label for="star" class="form-label">Star Rating (1-5) <span class="text-danger">*</span></label>
+                <select class="form-select @error('star') is-invalid @enderror" id="star" name="star" required>
+                    <option value="" disabled {{ old('star', $detail->star ?? '') === '' ? 'selected' : '' }}>Select</option>
+                    @for ($i = 1; $i <= 5; $i++)
+                        <option value="{{ $i }}" {{ old('star', $detail->star ?? '') == $i ? 'selected' : '' }}>
+                            {{ $i }} Star{{ $i > 1 ? 's' : '' }}
+                        </option>
+                    @endfor
+                </select>
+                @error('star')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+        </div>
+    </div>
 
-<button type="submit" class="btn btn-primary">
-    {{ isset($detail) ? 'Update Testimonial' : 'Create Testimonial' }}
-</button>
-<a href="{{ route('testimonial-details.index') }}" class="btn btn-secondary ms-2">Cancel</a>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ isset($detail) ? 'Save Changes' : 'Create Testimonial' }}</button>
+        <a href="{{ route('testimonial-details.index') }}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</div>

@@ -13,7 +13,7 @@ class ProductPackageSubscriptionController extends Controller
 {
     public function index()
     {
-        $details = ProductPackageSubscription::get();
+        $details = adminSearch(ProductPackageSubscription::with('productPackage'), ['title', 'description', 'productPackage.title'])->orderBy('product_package_id')->paginate(20)->withQueryString();
         return view('backend.package-subscription.list', compact('details'));
     }
 
@@ -55,21 +55,7 @@ class ProductPackageSubscriptionController extends Controller
         }
 
 
-        if (!empty($data['head'])) {
-            // $data['head'] = json_encode($data['head']);
-
-
-            // Filter out empty FAQ entries
-            $validHead = array_filter($data['head'], function ($head) {
-                return !empty($head['key']) || !empty($head['value']);
-            });
-
-            // If we have valid FAQs, encode them; otherwise set to null
-            $data['faqs'] = !empty($validHead) ? json_encode(array_values($validHead)) : null;
-        } else {
-            $data['head'] = null;
-        }
-
+        $data['head'] = $this->cleanFeatures($data['head'] ?? []);
 
         ProductPackageSubscription::create($data);
 
@@ -86,9 +72,6 @@ class ProductPackageSubscriptionController extends Controller
     }
     public function update(Request $request, ProductPackageSubscription $detail)
     {
-        Log::info('Route parameter subscription ID: ', ['id' => $detail->id]);
-
-
         $data = $request->validate([
             'product_package_id' => 'required|exists:productpackages,id',
             'title' => 'required|string|max:255',
@@ -104,18 +87,13 @@ class ProductPackageSubscriptionController extends Controller
         // ✅ Handle image replacement
         if ($request->hasFile('image')) {
             if ($detail->image) {
-                Storage::disk('public')->delete($detail->image);
+                deleteUnusedUpload($detail->image, ProductPackageSubscription::class, 'image', $detail->id);
             }
             $data['image'] = $request->file('image')->store('subscription_images', 'public');
         }
 
-        Log::info('Before normalization: ', $data);
-
-        if (!empty($data['head'])) {
-            $data['head'] = json_encode($data['head']);
-        }
-
-        Log::info('Validated data (normalized): ', $data);
+        // Missing "head" means every feature row was removed, so clear them
+        $data['head'] = $this->cleanFeatures($data['head'] ?? []);
 
         // ✅ Update
         $detail->update($data);
@@ -126,8 +104,21 @@ class ProductPackageSubscriptionController extends Controller
 
     public function destroy(ProductPackageSubscription $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image, ProductPackageSubscription::class, 'image', $detail->id);
         return back()->with('success', 'Detail deleted.');
+    }
+
+    /**
+     * Drop empty feature rows. The model's "array" cast stores the result as JSON.
+     */
+    private function cleanFeatures(array $features): ?array
+    {
+        $features = array_values(array_filter(
+            $features,
+            fn($feature) => filled($feature['key'] ?? null) || filled($feature['value'] ?? null)
+        ));
+
+        return $features ?: null;
     }
 }

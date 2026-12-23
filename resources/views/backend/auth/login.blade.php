@@ -5,11 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport"
         content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
-    <meta name="description" content="Crush it Able - Admin Dashboard template and UI kit">
-    <meta name="author" content="PuffinTheme">
+    <meta name="robots" content="noindex, nofollow">
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon" />
-    <title>@yield('title', 'Login')</title>
+    <title>Admin Login | Digital Soch</title>
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -37,16 +36,19 @@
 
                 </div>
 
-                <h5 class="text-center mb-3">Sign in to your account</h5>
+                <h5 class="text-center mb-3">Digital Soch Admin</h5>
+                @if (session('success'))
+                    <div class="alert alert-success">{{ session('success') }}</div>
+                @endif
 
                 <form action="{{ route('login.post') }}" method="POST">
                     @csrf
 
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email address</label>
-                        <input type="email" name="email" id="email"
+                        <label for="email" class="form-label">Login ID</label>
+                        <input type="text" name="email" id="email" autocomplete="username"
                             class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
-                            placeholder="Enter your email" required>
+                            placeholder="Enter your login ID" required autofocus>
                         @error('email')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -56,18 +58,16 @@
                         <label for="password" class="form-label">Password</label>
                         <input type="password" name="password" id="password"
                             class="form-control @error('password') is-invalid @enderror"
-                            placeholder="Enter your password" required>
+                            placeholder="Enter your password" autocomplete="current-password" required>
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                            <label class="form-check-label" for="remember">Remember me</label>
-                        </div>
-                        <a href="#" class="text-decoration-none">Forgot password?</a>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                            {{ old('remember') ? 'checked' : '' }}>
+                        <label class="form-check-label" for="remember">Remember me</label>
                     </div>
 
                     <div class="d-grid mb-2">

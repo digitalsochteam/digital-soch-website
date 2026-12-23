@@ -1,5 +1,12 @@
 https://www.digitalsochmedia.com/
-https://www.digitalsochmedia.com/about-our-agency
+https://www.digitalsochmedia.com/product/ai-seo-services
+https://www.digitalsochmedia.com/product/ai-geo-services
+https://www.digitalsochmedia.com/product/ai-aeo-services
+https://www.digitalsochmedia.com/product/ai-llm-seo-services
+https://www.digitalsochmedia.com/product/ai-local-seo-services
+https://www.digitalsochmedia.com/product/ai-content-optimization-services
+https://www.digitalsochmedia.com/product/ai-technical-seo-services
+https://www.digitalsochmedia.com/product/ai-brand-entity-optimization-services
 https://www.digitalsochmedia.com/product/ppc-advertising-services
 https://www.digitalsochmedia.com/product/remarketing-services
 https://www.digitalsochmedia.com/product/digital-display-advertising-services
@@ -34,8 +41,6 @@ https://www.digitalsochmedia.com/product/content-marketing-services
 https://www.digitalsochmedia.com/product/whatsapp-marketing-services
 https://www.digitalsochmedia.com/product/sms-marketing-services
 https://www.digitalsochmedia.com/product/e-mail-marketing-services
-https://www.digitalsochmedia.com/websites
-https://www.digitalsochmedia.com/logos
 https://www.digitalsochmedia.com/videos
 https://www.digitalsochmedia.com/posts
 https://www.digitalsochmedia.com/package/google-adwords-packages
@@ -43,9 +48,12 @@ https://www.digitalsochmedia.com/package/search-engine-optimisation-packages
 https://www.digitalsochmedia.com/package/social-media-marketing-packages
 https://www.digitalsochmedia.com/package/combo-packages
 https://www.digitalsochmedia.com/contact-information
-https://www.digitalsochmedia.com/blog/the-best-digital-marketing-company-is-now-offering-seo-service-at-modest-prices
-https://www.digitalsochmedia.com/blog/now-choose-the-best-internet-advertising-models-with-the-help-of-top-digital-marketing-company
-https://www.digitalsochmedia.com/blog/want-to-have-a-prominent-online-presence-connect-with-digital-soch
+https://www.digitalsochmedia.com/about-our-agency
+https://www.digitalsochmedia.com/websites
+https://www.digitalsochmedia.com/logos
+https://www.digitalsochmedia.com/blog/digital-soch-are-the-creative-power-behind-your-online-success
+https://www.digitalsochmedia.com/blog/digital-brilliance-reimagined-digital-soch-in-powering-brands-in-a-competitive-world
+https://www.digitalsochmedia.com/blog/digital-soch-creating-success-stories-with-astute-seo-techniques
 https://www.digitalsochmedia.com/blogs
 https://www.digitalsochmedia.com/scan-qr-code
 https://www.digitalsochmedia.com/cancellation-refund-policy
@@ -62,3 +70,6 @@ https://www.digitalsochmedia.com/storage/portfolio_files/tQlTwR1lQLTMALpP1J2LyiF
 https://www.digitalsochmedia.com/storage/portfolio_files/Dn1tJ8F8HCsZCvXWEaTGk1d7l0jGl7OjV2Cgu3mU.pdf
 https://www.digitalsochmedia.com/storage/portfolio_files/cuOSp53pKYQ37dfJ2Fq363olpKjI9wAqM4yXSOJO.pdf
 https://www.digitalsochmedia.com/storage/portfolio_files/LNIBHjrGNbzLLnho6pbdKNNBAYHE4PrF8wvCvkzN.pdf
+https://www.digitalsochmedia.com/blog/the-best-digital-marketing-company-is-now-offering-seo-service-at-modest-prices
+https://www.digitalsochmedia.com/blog/now-choose-the-best-internet-advertising-models-with-the-help-of-top-digital-marketing-company
+https://www.digitalsochmedia.com/blog/want-to-have-a-prominent-online-presence-connect-with-digital-soch

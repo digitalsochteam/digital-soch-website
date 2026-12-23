@@ -1,6 +1,17 @@
 @extends('frontend.layout.app')
 
 {{-- Test Commit --}}
+@php $seo = pageSeo('posts'); @endphp
+@if ($seo)
+    {{-- Managed in Admin > Page SEO. Empty fields fall back to the site defaults. --}}
+    @if (filled($seo->meta_title))
+        @section('title', $seo->meta_title)
+    @endif
+    @push('extra-head')
+        {!! $seo->meta_tags !!}
+    @endpush
+@else
+    {{-- Fallback until the page_seos migration has run --}}
 @section('title',
     'Social Media Post Design Services in Mumbai (Call:07208909232)| Digital Soch Private
     Limited')
@@ -25,6 +36,7 @@
         <meta name="geo.region" content="400053">
         <meta name="revisit-after" content="7 days">
     @endpush
+@endif
 
 
 @section('content')

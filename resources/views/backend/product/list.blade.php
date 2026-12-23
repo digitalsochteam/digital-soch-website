@@ -1,74 +1,70 @@
 @extends('backend.layout.app')
 
 @section('content')
-    <div class="container py-4">
+    @include('backend.partials.page-header', [
+        'title' => 'Products',
+        'subtitle' => $details->total() . ' ' . Str::plural('product', $details->total()),
+        'action' => ['label' => 'Add Product', 'url' => route('product-details.create')],
+    ])
 
-        <!-- Header & Add Button -->
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="mb-0">Product Details</h4>
-            <a href="{{ route('product-details.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg"></i> Add New Product
-            </a>
+    <div class="admin-card">
+        @include('backend.partials.search', ['placeholder' => 'Search product, category or package…', 'results' => $details])
+        <div class="table-responsive">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width:70px">#</th>
+                        <th style="width:80px" class="d-none d-sm-table-cell">Image</th>
+                        <th>Product</th>
+                        <th class="d-none d-md-table-cell">Category</th>
+                        <th class="d-none d-lg-table-cell">Package</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($details as $detail)
+                        <tr>
+                            <td class="text-muted small">{{ $detail->position }}</td>
+                            <td class="d-none d-sm-table-cell">
+                                @if ($detail->product_image)
+                                    <img src="{{ asset('storage/' . $detail->product_image) }}" alt="" class="admin-thumb">
+                                @else
+                                    <span class="admin-thumb d-inline-flex align-items-center justify-content-center text-muted"><i class="fa-regular fa-image"></i></span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ $detail->product ?: ($detail->subcategory ?: '—') }}</div>
+                                @if ($detail->slug)
+                                    <div class="small text-muted">/product/{{ $detail->slug }}</div>
+                                @endif
+                            </td>
+                            <td class="d-none d-md-table-cell small">
+                                {{ $detail->category }}
+                                @if ($detail->subcategory)
+                                    <span class="text-muted">&rsaquo;</span> {{ $detail->subcategory }}
+                                @endif
+                            </td>
+                            <td class="d-none d-lg-table-cell small text-muted">{{ $detail->products->name ?? '—' }}</td>
+                            <td class="table-actions">
+                                @if ($detail->slug)
+                                    <a href="{{ route('product.show', $detail->slug) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="View on website" aria-label="View on website"><i class="fa-solid fa-eye"></i></a>
+                                @endif
+                                <a href="{{ route('product-details.edit', $detail->id) }}" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></a>
+                                @include('backend.partials.delete-button', ['url' => route('product-details.destroy', $detail->id), 'confirm' => 'Delete this product?'])
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6">
+                                <div class="admin-empty"><i class="fa-solid fa-box-open"></i>@if (request('q')) No results for “{{ request('q') }}”. @else No products yet. @endif</div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-
-        <!-- Success Alert -->
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+        @if ($details->hasPages())
+            <div class="admin-card-footer">{{ $details->links('pagination::bootstrap-5') }}</div>
         @endif
-
-        <!-- Table -->
-        <div class="card">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover mb-0 align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th style="width:80px;">Position</th>
-                                <th>Package Category</th>
-                                <th>Category</th>
-                                <th>Subcategory</th>
-                                <th>Product</th>
-                                <th style="width:150px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($details as $detail)
-                                <tr>
-                                    <td>{{ $detail->position }}</td>
-                                    <td>{{ $detail->products->name ?? '—' }}</td>
-                                    <td>{{ $detail->category }}</td>
-                                    <td>{{ $detail->subcategory }}</td>
-                                    <td>{{ $detail->product }}</td>
-                                    <td>
-                                        <a href="{{ route('product-details.edit', $detail->id) }}"
-                                            class="btn btn-sm btn-info me-1">
-                                            Edit
-                                        </a>
-                                        <form action="{{ route('product-details.destroy', $detail->id) }}" method="POST"
-                                            class="d-inline" onsubmit="return confirm('Delete this product detail?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted">
-                                        No product details found.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
     </div>
 @endsection

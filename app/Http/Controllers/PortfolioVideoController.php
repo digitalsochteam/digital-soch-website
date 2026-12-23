@@ -10,7 +10,7 @@ class PortfolioVideoController extends Controller
 {
     public function index()
     {
-        $details = PortfolioVideo::get();
+        $details = adminSearch(PortfolioVideo::query(), ['company_name', 'video_link', 'description'])->latest()->paginate(20)->withQueryString();
         return view('backend.portfolio-videos.list', compact('details'));
     }
 
@@ -65,7 +65,7 @@ class PortfolioVideoController extends Controller
 
         if ($request->hasFile('thumbnail')) {
             if ($detail->thumbnail) {
-                Storage::disk('public')->delete($detail->thumbnail);
+                deleteUnusedUpload($detail->thumbnail, PortfolioVideo::class, 'thumbnail', $detail->id);
             }
             $data['thumbnail'] =
                 $request->file('thumbnail')->store('video_files', 'public');
@@ -81,8 +81,8 @@ class PortfolioVideoController extends Controller
 
     public function destroy(PortfolioVideo $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->thumbnail, PortfolioVideo::class, 'thumbnail', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

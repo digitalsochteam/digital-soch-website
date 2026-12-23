@@ -10,7 +10,7 @@ class PortfolioWebsiteController extends Controller
 {
     public function index()
     {
-        $details = PortfolioWebsite::get();
+        $details = adminSearch(PortfolioWebsite::query(), ['website_name', 'website_link', 'description'])->latest()->paginate(20)->withQueryString();
         return view('backend.portfolio-websites.list', compact('details'));
     }
 
@@ -69,16 +69,16 @@ class PortfolioWebsiteController extends Controller
 
         if ($request->hasFile('file')) {
             if ($detail->file) {
-                Storage::disk('public')->delete($detail->file);
+                deleteUnusedUpload($detail->file, PortfolioWebsite::class, 'file', $detail->id);
             }
             $data['file'] =
-                $request->file('file')->store('portfolio_images', 'public');
+                $request->file('file')->store('portfolio_files', 'public');
         }
 
 
         if ($request->hasFile('iamge')) {
             if ($detail->iamge) {
-                Storage::disk('public')->delete($detail->iamge);
+                deleteUnusedUpload($detail->iamge, PortfolioWebsite::class, 'iamge', $detail->id);
             }
             $data['iamge'] =
                 $request->file('iamge')->store('portfolio_images', 'public');
@@ -94,8 +94,9 @@ class PortfolioWebsiteController extends Controller
 
     public function destroy(PortfolioWebsite $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->file, PortfolioWebsite::class, 'file', $detail->id);
+        deleteUnusedUpload($detail->iamge, PortfolioWebsite::class, 'iamge', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

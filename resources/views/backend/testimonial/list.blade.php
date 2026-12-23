@@ -1,82 +1,64 @@
 @extends('backend.layout.app')
 
 @section('content')
-    <div class="container py-4">
-        <!-- Page header -->
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="mb-0">Testimonials</h4>
-            <a href="{{ route('testimonial-details.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg"></i> Add New Testimonial
-            </a>
-        </div>
+    @include('backend.partials.page-header', [
+        'title' => 'Testimonials',
+        'subtitle' => $details->total() . ' ' . Str::plural('testimonial', $details->total()),
+        'action' => ['label' => 'Add Testimonial', 'url' => route('testimonial-details.create')],
+    ])
 
-        <!-- Success message -->
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
+    <div class="admin-card">
+        @include('backend.partials.search', ['placeholder' => 'Search name or review…', 'results' => $details])
+        <div class="table-responsive">
+            <table class="table admin-table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width:80px">Image</th>
+                        <th>Name</th>
+                        <th class="d-none d-md-table-cell">Rating</th>
+                        <th class="d-none d-lg-table-cell">Review</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($details as $detail)
+                        <tr>
+                            <td>
+                                @if ($detail->image)
+                                    <img src="{{ asset('storage/' . $detail->image) }}" alt="" class="admin-thumb">
+                                @else
+                                    <span class="admin-thumb d-inline-flex align-items-center justify-content-center text-muted"><i class="fa-regular fa-user"></i></span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ $detail->name }}</div>
+                                <div class="small text-muted">{{ $detail->designation }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell text-nowrap" title="{{ $detail->star }} / 5">
+                                @for ($i = 1; $i <= 5; $i++)
+                                    <i class="fa-{{ $i <= $detail->star ? 'solid' : 'regular' }} fa-star" style="color: #f5a623"></i>
+                                @endfor
+                            </td>
+                            <td class="d-none d-lg-table-cell text-muted small" style="max-width: 360px">
+                                {{ Str::limit($detail->review, 110) }}
+                            </td>
+                            <td class="table-actions">
+                                <a href="{{ route('testimonial-details.edit', $detail->id) }}" class="btn btn-sm btn-outline-primary" title="Edit" aria-label="Edit"><i class="fa-solid fa-pen"></i></a>
+                                @include('backend.partials.delete-button', ['url' => route('testimonial-details.destroy', $detail->id), 'confirm' => 'Delete this testimonial?'])
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5">
+                                <div class="admin-empty"><i class="fa-regular fa-comments"></i>@if (request('q')) No results for “{{ request('q') }}”. @else No testimonials yet. @endif</div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if ($details->hasPages())
+            <div class="admin-card-footer">{{ $details->links('pagination::bootstrap-5') }}</div>
         @endif
-
-        <!-- Testimonials table -->
-        <div class="card">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover mb-0 align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Name</th>
-                                <th>Designation</th>
-                                <th>Star</th>
-                                <th>Image</th>
-                                <th style="width:150px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($details as $detail)
-                                <tr>
-                                    <td>{{ $detail->name }}</td>
-                                    <td>{{ $detail->designation }}</td>
-                                    <td>
-                                        @for ($i = 1; $i <= $detail->star; $i++)
-                                            ⭐
-                                        @endfor
-                                    </td>
-                                    <td>
-                                        @if ($detail->image)
-                                            <img src="{{ asset('storage/' . $detail->image) }}" alt="photo"
-                                                class="img-thumbnail" style="width:60px;height:60px;">
-                                        @else
-                                            <span class="text-muted">No Image</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <a href="{{ route('testimonial-details.edit', $detail->id) }}"
-                                            class="btn btn-sm btn-info">
-                                            Edit
-                                        </a>
-                                        <form action="{{ route('testimonial-details.destroy', $detail->id) }}"
-                                            method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger"
-                                                onclick="return confirm('Delete this testimonial?')">
-                                                Delete
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted">
-                                        No testimonials found.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
     </div>
 @endsection

@@ -4,13 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
-use Log;
 
 class TestimonialController extends Controller
 {
     public function index()
     {
-        $details = Testimonial::get();
+        $details = adminSearch(Testimonial::query(), ['name', 'designation', 'review'])->paginate(20)->withQueryString();
         return view('backend.testimonial.list', compact('details'));
     }
 
@@ -65,6 +64,7 @@ class TestimonialController extends Controller
 
         // ✅ Store image
         if ($request->hasFile('image')) {
+            deleteUnusedUpload($detail->image, Testimonial::class, 'image', $detail->id);
             $data['image'] =
                 $request->file('image')->store('testimonial_images', 'public');
         }
@@ -79,8 +79,8 @@ class TestimonialController extends Controller
 
     public function destroy(Testimonial $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image, Testimonial::class, 'image', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

@@ -14,8 +14,14 @@ class QuoteLeadController extends Controller
      */
     public function index()
     {
-        $leads = QuoteLead::orderBy('created_at', 'desc')->get();
+        $leads = adminSearch(QuoteLead::query(), ['fullname', 'mobile', 'email', 'city', 'subject', 'message', 'category', 'status', 'source'])->orderBy('created_at', 'desc')->paginate(25)->withQueryString();
         return view('backend.quoteleads.list', compact('leads'));
+    }
+
+    public function destroy(QuoteLead $detail)
+    {
+        $detail->delete();
+        return back()->with('success', 'Lead deleted.');
     }
 
 
@@ -24,8 +30,6 @@ class QuoteLeadController extends Controller
      */
     public function store(Request $request)
     {
-        Log::info('Storing quote lead', ['request' => $request->all()]);
-
         // Validate input
         $request->validate([
             'fullname' => 'required|string|max:255',

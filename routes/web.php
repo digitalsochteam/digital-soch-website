@@ -16,6 +16,7 @@ use App\Http\Controllers\BackDashboardController;
 use App\Http\Controllers\PortfolioPostController;
 use App\Http\Controllers\SliderController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\PageSeoController;
 
 
 Route::fallback(function () {
@@ -53,7 +54,7 @@ Route::get('/scan-qr-code', function () {
     return view('frontend.dashboard.qrcode');
 })->name('qrcode');
 
-Route::post('/contact/send', [ContactController::class, 'secnd'])->name('contact.send');
+Route::post('/contact/send', [ContactController::class, 'send'])->name('contact.send');
 
 
 
@@ -70,22 +71,27 @@ Route::get('/posts', [PortfolioPostController::class, 'getallposts'])->name('pos
 
 // Backend Routes
 Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login', [AuthController::class, 'postlogin'])->name('login.post');
-Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/login', [AuthController::class, 'postlogin'])->middleware('throttle:5,1')->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::prefix('quoteleaddetails')->name('quote-lead-details.')->group(function () {
-    Route::get('/', [QuoteLeadController::class, 'index'])->name('index');
-    Route::get('/create', [QuoteLeadController::class, 'create'])->name('create');
-    Route::post('/', [QuoteLeadController::class, 'store'])->name('store');
-    Route::get('/{detail}/edit', [QuoteLeadController::class, 'edit'])->name('edit');
-    Route::put('/{detail}', [QuoteLeadController::class, 'update'])->name('update');
-    Route::delete('/{detail}', [QuoteLeadController::class, 'destroy'])->name('destroy');
-});
+// Public: the "Get a Quote" form on the website posts here
+Route::post('/quoteleaddetails', [QuoteLeadController::class, 'store'])->name('quote-lead-details.store');
 
 Route::middleware(['auth'])->group(function () {
     Route::prefix('backend')->group(function () {
         Route::get('/', action: [BackDashboardController::class, 'dashboard'])->name('backend.dashboard');
         Route::get('/dashboard', [BackDashboardController::class, 'dashboard'])->name('dashboard.index');
+
+        Route::prefix('page-seo')->name('page-seo.')->group(function () {
+            Route::get('/', [PageSeoController::class, 'index'])->name('index');
+            Route::get('/{pageSeo}/edit', [PageSeoController::class, 'edit'])->name('edit');
+            Route::put('/{pageSeo}', [PageSeoController::class, 'update'])->name('update');
+        });
+
+        Route::prefix('quoteleaddetails')->name('quote-lead-details.')->group(function () {
+            Route::get('/', [QuoteLeadController::class, 'index'])->name('index');
+            Route::delete('/{detail}', [QuoteLeadController::class, 'destroy'])->name('destroy');
+        });
 
         Route::prefix('productdetails')->name('product-details.')->group(function () {
             Route::get('/', [ProductController::class, 'index'])->name('index');

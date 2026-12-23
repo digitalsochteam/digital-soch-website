@@ -10,7 +10,7 @@ class CompanyLogoController extends Controller
 {
     public function index()
     {
-        $details = CompanyLogo::get();
+        $details = adminSearch(CompanyLogo::query(), ['name', 'description'])->paginate(20)->withQueryString();
         return view('backend.company.list', compact('details'));
     }
 
@@ -66,7 +66,7 @@ class CompanyLogoController extends Controller
             $newImage = $request->file('image')->store('company_images', 'public');
 
             if ($detail->image) {
-                Storage::disk('public')->delete($detail->image);
+                deleteUnusedUpload($detail->image, CompanyLogo::class, 'image', $detail->id);
             }
 
             $data['image'] = $newImage;
@@ -82,8 +82,8 @@ class CompanyLogoController extends Controller
 
     public function destroy(CompanyLogo $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image, CompanyLogo::class, 'image', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

@@ -12,17 +12,15 @@ class AuthController extends Controller
 {
     public function login()
     {
-
-        Log::info('Login page accessed');
-        // Logic for handling login
         return view('backend.auth.login');
     }
 
     public function logout()
     {
         Auth::logout();
-        session()->forget(['sub_user_id', 'sub_user_email']); // Clear subuser session data
-        session()->flash('success', 'Logged out successfully.');
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
+
         return redirect()->route('login')->with('success', 'Logged out successfully.');
     }
 
@@ -31,38 +29,24 @@ class AuthController extends Controller
     public function postlogin(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => 'required|string|max:255',
+            'password' => 'required|string',
         ]);
 
-        $email = $request->input('email');
-        $password = $request->input('password');
+        // The form field is called "email", but users sign in with their loginId
+        $user = User::where('loginId', $request->input('email'))->first();
 
-        // If using 'loginId' instead of default 'email'
-        $user = User::where('loginId', $email)->first();
+        // Same message whether the account is missing or the password is wrong,
+        // so the page doesn't reveal which accounts exist. Never log passwords.
+        if (!$user || !Hash::check($request->input('password'), $user->password)) {
+            Log::info('Failed admin login', ['login' => $request->input('email'), 'ip_address' => $request->ip()]);
 
-
-        if (!$user) {
-            return back()->with('error', 'User not found.')->withInput();
-        }
-        Log::info('User login attempt', [
-            'email' => $email,
-            'user_id' => $user->id,
-            'ip_address' => $request->ip(),
-        ]);
-        if (!Hash::check($password, $user->password)) {
-            Log::info('passwords', [
-                'input_password' => $password,
-                'hashed_password' => $user->password,
-                'userPassword' => $user->password,
-            ]);
-
-            return back()->with('error', 'Invalid credentials.')->withInput();
+            return back()->with('error', 'Invalid login ID or password.')->withInput($request->only('email', 'remember'));
         }
 
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
 
-        Auth::login($user);
-
-        return redirect()->route('backend.dashboard')->with('success', 'Login successful!');
+        return redirect()->intended(route('backend.dashboard'))->with('success', 'Login successful!');
     }
 }

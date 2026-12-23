@@ -10,7 +10,7 @@ class PortfolioPostController extends Controller
 {
     public function index()
     {
-        $details = PortfolioPost::get();
+        $details = PortfolioPost::latest()->paginate(24);
         return view('backend.portfolio-posts.list', compact('details'));
     }
 
@@ -57,7 +57,7 @@ class PortfolioPostController extends Controller
 
         if ($request->hasFile('image')) {
             if ($detail->image) {
-                Storage::disk('public')->delete($detail->image);
+                deleteUnusedUpload($detail->image, PortfolioPost::class, 'image', $detail->id);
             }
             $data['image'] =
                 $request->file('image')->store('post_images', 'public');
@@ -73,8 +73,8 @@ class PortfolioPostController extends Controller
 
     public function destroy(PortfolioPost $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image, PortfolioPost::class, 'image', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

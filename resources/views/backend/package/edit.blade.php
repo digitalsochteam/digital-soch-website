@@ -1,12 +1,11 @@
 @extends('backend.layout.app')
+
 @section('content')
-    <div class="container py-4">
-        <h4 style="font-size: 24px; font-weight: 700; margin-bottom: 20px;">Edit Blog Detail</h4>
-        <form action="{{ route('package-details.update', parameters: $detail->id) }}" method="POST"
-            enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
-            @include('backend.package.form', ['edit' => true])
-        </form>
-    </div>
+    @include('backend.partials.page-header', ['title' => 'Edit Package', 'subtitle' => $detail->title, 'back' => route('package-details.index')])
+
+    <form action="{{ route('package-details.update', $detail->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        @include('backend.package.form', ['edit' => true])
+    </form>
 @endsection

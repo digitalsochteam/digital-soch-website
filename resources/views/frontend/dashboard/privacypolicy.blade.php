@@ -1,5 +1,18 @@
 @extends('frontend.layout.app')
 
+@php $seo = pageSeo('privacy'); @endphp
+@if ($seo)
+    {{-- Managed in Admin > Page SEO. Empty fields fall back to the site defaults. --}}
+    @if (filled($seo->meta_title))
+        @section('title', $seo->meta_title)
+    @endif
+    @if (filled($seo->meta_tags))
+        @push('extra-head')
+            {!! $seo->meta_tags !!}
+        @endpush
+    @endif
+@endif
+
 @section('content')
     <style>
         * {

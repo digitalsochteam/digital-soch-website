@@ -15,7 +15,7 @@ class ProductController extends Controller
 
     public function index()
     {
-        $details = ProductDetails::get();
+        $details = adminSearch(ProductDetails::with('products'), ['product', 'subcategory', 'category', 'slug', 'products.name'])->orderBy('position')->paginate(20)->withQueryString();
         return view('backend.product.list', compact('details'));
     }
 
@@ -50,8 +50,6 @@ class ProductController extends Controller
                     ->get(['subcategory', 'slug'])
                     ->map(fn($item) => ['name' => $item->subcategory, 'slug' => $item->slug]);
             }
-
-            Log::info('Other Products', ['otherProducts' => $otherProducts]);
 
             return view('frontend.product.show', compact('product', 'otherProducts'));
         } else {
@@ -102,7 +100,7 @@ class ProductController extends Controller
             });
 
             // If we have valid FAQs, encode them; otherwise set to null
-            $data['faqs'] = !empty($validFaqs) ? json_encode(array_values($validFaqs)) : null;
+            $data['faqs'] = !empty($validFaqs) ? array_values($validFaqs) : null;
         } else {
             $data['faqs'] = null;
         }
@@ -156,7 +154,7 @@ class ProductController extends Controller
         // ✅ Handle image replacement
         if ($request->hasFile('product_image')) {
             if ($detail->product_image) {
-                Storage::disk('public')->delete($detail->product_image);
+                deleteUnusedUpload($detail->product_image, ProductDetails::class, 'product_image', $detail->id);
             }
             $data['product_image'] =
                 $request->file('product_image')->store('product_images', 'public');
@@ -171,7 +169,7 @@ class ProductController extends Controller
             });
 
             // If we have valid FAQs, encode them; otherwise set to null
-            $data['faqs'] = !empty($validFaqs) ? json_encode(array_values($validFaqs)) : null;
+            $data['faqs'] = !empty($validFaqs) ? array_values($validFaqs) : null;
         } else {
             $data['faqs'] = null;
         }
@@ -186,8 +184,8 @@ class ProductController extends Controller
 
     public function destroy(ProductDetails $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->product_image, ProductDetails::class, 'product_image', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 }

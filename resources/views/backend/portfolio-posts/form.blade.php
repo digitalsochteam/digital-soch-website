@@ -1,33 +1,21 @@
-{{-- Upload Image --}}
-<div class="mb-3">
-    <label>Upload Post Image {{ isset($edit) ? '(optional)' : '' }}</label>
-    <input type="file" name="image" id="image" class="form-control @error('image') is-invalid @enderror"
-        {{ isset($edit) ? '' : 'required' }} {{-- make required only if not editing --}} accept="image/*">
+<div class="admin-card form-card">
+    <div class="form-section">
+        <div class="form-section-title">Post Image</div>
+        <div class="row">
+            <div class="col-md-6">
+                @include('backend.partials.image-input', [
+                    'name' => 'image',
+                    'label' => 'Post Image',
+                    'current' => $detail->image ?? null,
+                    'required' => !isset($edit),
+                    'help' => isset($edit) ? 'Optional. Leave empty to keep the current image.' : 'JPG, PNG or WebP image',
+                ])
+            </div>
+        </div>
+    </div>
 
-    {{-- Show existing image (if editing) --}}
-    @isset($detail->image)
-        <img src="{{ asset('storage/' . $detail->image) }}" width="120" class="mt-2">
-    @endisset
-
-    {{-- Preview newly uploaded image --}}
-    <div id="imagePreviewContainer" class="mt-2" style="display:none;">
-        <img id="imagePreview" src="" alt="Image Preview" width="120">
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ isset($detail) ? 'Save Changes' : 'Create Post' }}</button>
+        <a href="{{ route('portfolio-post-details.index') }}" class="btn btn-outline-secondary">Cancel</a>
     </div>
 </div>
-
-<button type="submit" class="btn btn-primary">
-    {{ isset($detail) ? 'Update Post' : 'Create Post' }}
-</button>
-<a href="{{ route('portfolio-website-details.index') }}" class="btn btn-secondary ms-2">Cancel</a>
-
-{{-- Image preview script --}}
-<script>
-    document.getElementById('image').addEventListener('change', function(e) {
-        const [file] = e.target.files;
-        if (file) {
-            const preview = document.getElementById('imagePreview');
-            preview.src = URL.createObjectURL(file);
-            document.getElementById('imagePreviewContainer').style.display = 'block';
-        }
-    });
-</script>

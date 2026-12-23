@@ -1,12 +1,11 @@
 @extends('backend.layout.app')
+
 @section('content')
-    <div class="container py-4">
-        <h4 style="font-size: 24px; font-weight: 700; margin-bottom: 20px;">Edit Product Detail</h4>
-        <form action="{{ route('testimonial-details.update', parameters: $detail->id) }}" method="POST"
-            enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
-            @include('backend.testimonial.form', ['edit' => true])
-        </form>
-    </div>
+    @include('backend.partials.page-header', ['title' => 'Edit Testimonial', 'subtitle' => $detail->name, 'back' => route('testimonial-details.index')])
+
+    <form action="{{ route('testimonial-details.update', $detail->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+        @include('backend.testimonial.form', ['edit' => true])
+    </form>
 @endsection

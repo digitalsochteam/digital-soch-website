@@ -10,7 +10,7 @@ class ProductPackageController extends Controller
 {
     public function index()
     {
-        $details = ProductPackage::get();
+        $details = adminSearch(ProductPackage::query(), ['title', 'slug', 'description'])->latest()->paginate(20)->withQueryString();
         return view('backend.package.list', compact('details'));
     }
 
@@ -23,7 +23,7 @@ class ProductPackageController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'slug' => 'required|unique:productpackages,slug',
             'title' => 'required',
             'description' => 'nullable',
@@ -31,8 +31,6 @@ class ProductPackageController extends Controller
             "meta_title" => "nullable|string",
             "meta_description" => "nullable|string",
         ]);
-
-        $data = $request->all();
 
         if ($request->hasFile('image')) {
             $data['image'] =
@@ -54,8 +52,8 @@ class ProductPackageController extends Controller
 
     public function update(Request $request, ProductPackage $detail)
     {
-        $request->validate([
-            'slug' => 'nullable|unique:productpackages,slug,' . $detail->id,
+        $data = $request->validate([
+            'slug' => 'required|unique:productpackages,slug,' . $detail->id,
             'title' => 'required',
             'description' => 'nullable',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -63,14 +61,11 @@ class ProductPackageController extends Controller
             "meta_description" => "nullable|string",
         ]);
 
-        $data = $request->all();
-
-
         if ($request->hasFile('image')) {
             if ($detail->image) {
-                Storage::disk('public')->delete($detail->image);
+                deleteUnusedUpload($detail->image, ProductPackage::class, 'image', $detail->id);
             }
-            $data['product_image'] =
+            $data['image'] =
                 $request->file('image')->store('productpackages', 'public');
         }
 
@@ -78,13 +73,13 @@ class ProductPackageController extends Controller
 
         return redirect()
             ->route('package-details.index')
-            ->with('success', 'Detail created.');
+            ->with('success', 'Package updated.');
     }
 
     public function destroy(ProductPackage $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image, ProductPackage::class, 'image', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 

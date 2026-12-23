@@ -8,14 +8,13 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\ProductDetails;
 use App\Models\ProductPackageSubscription;
 use App\Models\ProductPackage;
-use Log;
 
 
 class SliderController extends Controller
 {
     public function index()
     {
-        $details = Slider::get();
+        $details = adminSearch(Slider::query(), ['title', 'description', 'slug', 'tablename'])->paginate(20)->withQueryString();
         return view('backend.slider.list', compact('details'));
     }
     public function create()
@@ -72,8 +71,6 @@ class SliderController extends Controller
             $data['image_symbol'] = $request->file('image_symbol')->store('slider_images', 'public');
         }
 
-        Log::info('Storing Slider:', ['data' => $data]);
-
         Slider::create($data);
 
         return redirect()
@@ -83,8 +80,6 @@ class SliderController extends Controller
 
     public function edit(Slider $detail)
     {
-
-        Log::info('Editing Slider Detail:', ['detail' => $detail]);
 
         // Products with name and slug
         $productList = ProductDetails::get()->mapWithKeys(function ($item) {
@@ -127,26 +122,24 @@ class SliderController extends Controller
 
         if ($request->hasFile('image_one')) {
             if ($detail->image_one) {
-                Storage::disk('public')->delete($detail->image_one);
+                deleteUnusedUpload($detail->image_one, Slider::class, 'image_one', $detail->id);
             }
             $data['image_one'] = $request->file('image_one')->store('slider_images', 'public');
         }
 
         if ($request->hasFile('image_two')) {
             if ($detail->image_two) {
-                Storage::disk('public')->delete($detail->image_two);
+                deleteUnusedUpload($detail->image_two, Slider::class, 'image_two', $detail->id);
             }
             $data['image_two'] = $request->file('image_two')->store('slider_images', 'public');
         }
 
         if ($request->hasFile('image_symbol')) {
             if ($detail->image_symbol) {
-                Storage::disk('public')->delete($detail->image_symbol);
+                deleteUnusedUpload($detail->image_symbol, Slider::class, 'image_symbol', $detail->id);
             }
             $data['image_symbol'] = $request->file('image_symbol')->store('slider_images', 'public');
         }
-
-        Log::info('Storing Slider:', ['data' => $data]);
 
         $detail->update($data);
 
@@ -158,8 +151,10 @@ class SliderController extends Controller
 
     public function destroy(Slider $detail)
     {
-
         $detail->delete();
+        deleteUnusedUpload($detail->image_one, Slider::class, 'image_one', $detail->id);
+        deleteUnusedUpload($detail->image_two, Slider::class, 'image_two', $detail->id);
+        deleteUnusedUpload($detail->image_symbol, Slider::class, 'image_symbol', $detail->id);
         return back()->with('success', 'Detail deleted.');
     }
 
