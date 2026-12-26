@@ -16,8 +16,9 @@
     # Only serve the site on www: digitalsochmedia.com/... -> https://www.digitalsochmedia.com/... (301)
     # Covers static files (sitemap.xml, images) too; Laravel's RedirectToWww middleware does the same for pages.
     RewriteCond %{HTTP_HOST} ^digitalsochmedia\.com$ [NC]
-    RewriteCond %{THE_REQUEST} ^\S+\s(\S+)
-    RewriteRule ^ https://www.digitalsochmedia.com%1 [R=301,L,NE,QSD]
+    # (path only; Apache re-appends the query string itself - capturing "?" gets a 403 on patched Apache)
+    RewriteCond %{THE_REQUEST} ^\S+\s([^\s?]*)
+    RewriteRule ^ https://www.digitalsochmedia.com%1 [R=301,L,NE]
 
     # Redirect old /public/... URLs to the clean URL (they were being indexed as duplicates)
     RewriteCond %{THE_REQUEST} \s/public(?:/([^\s?]*))?[\s?] [NC]
